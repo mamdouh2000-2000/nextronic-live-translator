@@ -1,0 +1,14 @@
+                     precision    recall  f1-score   support
+
+         Arabic_MSA     0.9881    0.9967    0.9924      1500
+    Arabic_Egyptian     0.9966    0.9880    0.9923      1500
+            English     0.9581    0.9913    0.9744      1500
+             French     1.0000    0.9947    0.9973      1500
+             German     0.9993    0.9693    0.9841      1500
+            Spanish     0.9840    0.9840    0.9840      1500
+            Turkish     0.9993    1.0000    0.9997      1500
+Code_Switched_AR_EN     1.0000    1.0000    1.0000      1500
+
+           accuracy                         0.9905     12000
+          macro avg     0.9907    0.9905    0.9905     12000
+       weighted avg     0.9907    0.9905    0.9905     12000

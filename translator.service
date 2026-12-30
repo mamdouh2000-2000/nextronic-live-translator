@@ -1,0 +1,15 @@
+[Unit]
+Description=NEXTRONIC Live Translator v3 (Raspberry Pi + Edge AI + Cloud)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+WorkingDirectory=/home/admin/nextronic-live-translator
+ExecStart=/bin/bash /home/admin/nextronic-live-translator/run_pi.sh
+Restart=always
+RestartSec=4
+
+[Install]
+WantedBy=multi-user.target

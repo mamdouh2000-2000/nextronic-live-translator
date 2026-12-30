@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXTRONIC LIVE TRANSLATOR v3 • Edge AI &amp; Raspberry Pi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #060a12;
+      --bg-1: #0c1322;
+      --bg-2: #111c30;
+      --glass: rgba(14, 22, 38, 0.82);
+      --glass-strong: rgba(10, 17, 30, 0.98);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hi: rgba(16, 185, 129, 0.42);
+      --text: #f8fafc;
+      --text-2: #94a3b8;
+      --muted: #64748b;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 12% 6%, rgba(16, 185, 129, 0.13), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(6, 182, 212, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.08), transparent 40%),
+        var(--bg-0);
+      color: var(--text);
+      font-family: 'Inter', 'Cairo', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16,185,129,0.55); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .rtl { direction: rtl; text-align: right; font-family: 'Cairo', 'Inter', sans-serif; }
+    .ltr { direction: ltr; text-align: left; }
+
+    /* Eco-Classify Style Top Command Header */
+    header {
+      position: sticky; top: 0; z-index: 150;
+      padding: 14px 26px;
+      background: rgba(6, 10, 18, 0.9);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #031317;
+      box-shadow: 0 0 24px rgba(16,185,129,0.28);
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.03em; }
+    .brand-sub { font-size: 11.5px; color: var(--text-2); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .pill.emerald { background: var(--emerald-soft); border-color: rgba(16,185,129,0.35); color: #6ee7b7; }
+    .pill.cyan { background: var(--cyan-soft); border-color: rgba(6,182,212,0.35); color: #67e8f9; }
+    .pill.amber { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.35); color: #fde68a; }
+    .pill.rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.35); color: #fda4af; }
+
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .dot.live { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 1.3s infinite; }
+    .dot.online { background: var(--cyan); box-shadow: 0 0 9px var(--cyan); }
+    .dot.error { background: var(--rose); box-shadow: 0 0 9px var(--rose); }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
+
+    /* Eco-Classify Numbered Navigation Bar */
+    .nav-shell {
+      max-width: 1520px; width: 100%; margin: 16px auto 0; padding: 0 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--glass); border: 1px solid var(--border); color: var(--text-2);
+      padding: 10px 15px; border-radius: 13px; cursor: pointer; font-weight: 700; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; font-family: inherit;
+    }
+    .tab-btn .num {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px;
+      border-radius: 6px; background: rgba(255,255,255,0.06); color: var(--text-2);
+    }
+    .tab-btn:hover { border-color: rgba(255,255,255,0.22); color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(6,182,212,0.16));
+      border-color: var(--emerald); color: #ffffff;
+      box-shadow: 0 6px 22px rgba(16,185,129,0.16);
+    }
+    .tab-btn.active .num { background: var(--emerald); color: #041510; }
+    .quick-exports { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Main Container */
+    main { max-width: 1520px; width: 100%; margin: 0 auto; padding: 18px 24px 56px; flex: 1; }
+    .tab-pane { display: none; flex-direction: column; gap: 20px; animation: fadeIn 0.2s ease; }
+    .tab-pane.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--glass); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent; border-radius: 11px; padding: 10px 16px;
+      font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 7px; transition: all 0.18s; font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), #059669); color: #03150e;
+      box-shadow: 0 8px 22px rgba(16,185,129,0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-cyan { background: var(--cyan-soft); border-color: rgba(6,182,212,0.42); color: #67e8f9; }
+    .btn-cyan:hover { background: rgba(6,182,212,0.25); }
+    .btn-indigo { background: rgba(99,102,241,0.16); border-color: rgba(99,102,241,0.42); color: #c7d2fe; }
+    .btn-indigo:hover { background: rgba(99,102,241,0.28); }
+    .btn-danger { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.4); color: #fda4af; }
+    .btn-danger:hover { background: rgba(244,63,94,0.27); }
+    .btn-ghost { background: rgba(255,255,255,0.05); border-color: var(--border); color: var(--text-2); }
+    .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.22); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+
+    /* Hero Animated Translation Device Stage (Eco-Classify Track Equivalent!) */
+    .device-stage {
+      position: relative; overflow: hidden;
+      background: linear-gradient(160deg, rgba(10,18,32,0.94), rgba(8,14,24,0.96));
+      border: 1px solid rgba(16,185,129,0.28); border-radius: 20px; padding: 16px 20px;
+    }
+    .device-canvas-wrap {
+      width: 100%; height: 225px; position: relative; border-radius: 14px; overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(16,185,129,0.07), rgba(6,10,18,0.9));
+      border: 1px solid rgba(148,163,184,0.12);
+    }
+    #deviceCanvas { width: 100%; height: 100%; display: block; }
+    .stage-telemetry-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .stat-mini {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 13px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .stat-mini .lbl { font-size: 10.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .stat-mini .val { font-size: 16px; font-weight: 800; color: var(--text); }
+    .stat-mini .val.emerald { color: #34d399; }
+    .stat-mini .val.cyan { color: #22d3ee; }
+
+    /* Language Picker Grid */
+    .control-card { position: relative; z-index: 90; }
+    .lang-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: end; }
+    .lang-box { display: flex; flex-direction: column; gap: 7px; position: relative; }
+    .lang-box-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .lang-box.left .lang-box-head { color: var(--emerald); }
+    .lang-box.right .lang-box-head { color: var(--cyan); }
+    .lang-select-btn {
+      width: 100%; background: rgba(8,13,22,0.92); border: 1px solid var(--border);
+      border-radius: 13px; padding: 13px 15px; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      font-size: 14.5px; font-weight: 700; transition: all 0.18s;
+    }
+    .lang-select-btn:hover { border-color: rgba(255,255,255,0.25); }
+    .code-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 7px; background: rgba(255,255,255,0.08);
+    }
+    .left .code-pill { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .right .code-pill { background: var(--cyan-soft); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+    .lang-native { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+    .swap-btn {
+      width: 48px; height: 48px; border-radius: 13px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text); font-size: 19px;
+      cursor: pointer; display: grid; place-items: center; transition: all 0.25s;
+    }
+    .swap-btn:hover { border-color: var(--emerald); background: var(--emerald-soft); transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 8px); width: min(560px, 90vw);
+      background: var(--glass-strong); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px; padding: 13px; z-index: 999; display: none; flex-direction: column; gap: 10px;
+      box-shadow: 0 28px 75px rgba(0,0,0,0.92);
+    }
+    #dropdownLeft { left: 0; } #dropdownRight { right: 0; }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-search, .input-field, .select-field, textarea.input-field {
+      width: 100%; background: rgba(9,14,24,0.95); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 13px; color: var(--text); font-size: 13.5px; outline: none; font-family: inherit;
+    }
+    .dropdown-search:focus, .input-field:focus, .select-field:focus { border-color: var(--emerald); }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .chip {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-2);
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover { background: var(--emerald-soft); border-color: var(--emerald); color: var(--text); }
+    .dropdown-list { max-height: 310px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 5px; }
+    .dropdown-item {
+      padding: 9px 11px; border-radius: 10px; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; font-size: 13px; background: rgba(255,255,255,0.02); border: 1px solid transparent;
+    }
+    .dropdown-item:hover { background: rgba(255,255,255,0.08); }
+    .dropdown-item.active { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; font-weight: 700; }
+
+    .action-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+
+    /* Split Screen Transcript Arena */
+    .split-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .channel-panel {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
+      display: flex; flex-direction: column; overflow: hidden; min-height: 410px;
+    }
+    .channel-panel.left { border-top: 2.5px solid var(--emerald); }
+    .channel-panel.right { border-top: 2.5px solid var(--cyan); }
+    .panel-head {
+      padding: 13px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.02);
+    }
+    .transcript-stream {
+      flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      min-height: 350px; max-height: 52vh;
+    }
+    .empty-ph { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.75; max-width: 320px; }
+    .bubble {
+      padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(9,14,24,0.85); display: flex; flex-direction: column; gap: 6px;
+    }
+    .bubble.heard { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); }
+    .bubble.trans-left { background: rgba(16,185,129,0.09); border-color: rgba(16,185,129,0.34); }
+    .bubble.trans-right { background: rgba(6,182,212,0.09); border-color: rgba(6,182,212,0.34); }
+    .bubble-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: var(--text-2); letter-spacing: 0.04em; gap: 8px; }
+    .bubble-text { font-size: 16px; line-height: 1.6; color: var(--text); word-break: break-word; }
+
+    /* Integrated Bottom AI Chatbot Panel (Eco-Classify Style!) */
+    .chat-box {
+      background: rgba(8, 13, 23, 0.88); border: 1px solid var(--border); border-radius: 14px;
+      height: 245px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .chat-msg { max-width: 86%; padding: 10px 14px; border-radius: 13px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+    .chat-msg.user { align-self: flex-end; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.35); color: #ecfdf5; }
+    .chat-msg.assistant { align-self: flex-start; background: rgba(30,41,59,0.85); border: 1px solid var(--border); color: #f1f5f9; }
+    .chat-input-row { display: flex; gap: 10px; margin-top: 10px; }
+
+    /* Grids & Tables for AI Lab / Reports / Archive */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .prob-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .prob-lbl { width: 145px; font-weight: 700; color: var(--text-2); }
+    .prob-track { flex: 1; height: 10px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--emerald), var(--cyan)); transition: width 0.35s ease; }
+    .prob-val { width: 54px; text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; }
+
+    .letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin-top: 8px; }
+    .letter-cell {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 6px; text-align: center;
+    }
+    .letter-cell .ch { font-size: 17px; font-weight: 800; color: #34d399; }
+    .letter-cell .pc { font-size: 11px; color: var(--text-2); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    table.data-table th {
+      background: rgba(15,23,42,0.95); color: #94a3b8; text-align: left; padding: 9px 10px;
+      border-bottom: 1px solid var(--border); font-weight: 700; text-transform: uppercase; font-size: 11px;
+    }
+    table.data-table td { padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.08); color: var(--text); }
+    table.data-table tr:hover td { background: rgba(255,255,255,0.025); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+    .chart-card {
+      background: rgba(9,14,24,0.88); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .chart-card img { width: 100%; height: auto; display: block; cursor: zoom-in; background: #fff; }
+    .chart-foot { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(3,7,14,0.92); z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 12px; background: #fff; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 22px; z-index: 500;
+      background: #0f172a; border: 1px solid var(--emerald); color: #ecfdf5;
+      padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.6); display: none;
+    }
+
+    @media (max-width: 980px) {
+      .lang-grid, .split-arena, .grid-2 { grid-template-columns: 1fr; }
+      .swap-btn { width: 100%; height: 42px; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo" id="brandBadge">NX</div>
+      <div>
+        <div class="brand-title" id="brandTitle">NEXTRONIC LIVE TRANSLATOR v3</div>
+        <div class="brand-sub">
+          <span>Gemini 3.8 Live Speech Interpreter</span>
+          <span class="pill emerald" id="edgeAccBadge">Edge AI: 99.05% (0.07 ms)</span>
+          <span class="pill cyan" id="audioDefaultBadge">Pi Default Audio Preserved</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="pill" id="cloudModeBadge">Connecting...</span>
+      <span class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Initializing...</span></span>
+    </div>
+  </header>
+
+  <nav class="nav-shell">
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('live', this)"><span class="num">01</span> Live Translator &amp; Chatbot</button>
+      <button class="tab-btn" onclick="switchTab('lab', this)"><span class="num">02</span> Edge AI &amp; Alphabet Lab</button>
+      <button class="tab-btn" onclick="switchTab('hardware', this)"><span class="num">03</span> Audio &amp; Hardware Lab</button>
+      <button class="tab-btn" onclick="switchTab('reports', this)"><span class="num">04</span> AI Reports &amp; Matrices</button>
+      <button class="tab-btn" onclick="switchTab('archive', this)"><span class="num">05</span> Archive, Excel &amp; Telegram</button>
+    </div>
+    <div class="quick-exports">
+      <button class="btn btn-cyan btn-sm" onclick="downloadExcel()">📊 Export Excel (.xlsx)</button>
+      <button class="btn btn-indigo btn-sm" onclick="sendTelegramTranscript()">✈️ Send to Telegram</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ==================== TAB 01: LIVE TRANSLATOR + ANIMATED DEVICE + CHATBOT ==================== -->
+    <section id="tab-live" class="tab-pane active">
+      <!-- Interactive Animated Neural Translation Hardware Device -->
+      <div class="device-stage">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">🎛️ Live Neural Acoustic Interpreter Device — Real-Time Wave &amp; Direction Visualizer</div>
+            <div class="card-sub">Interactive dual-channel acoustic flow: Raspberry Pi Mic (16 kHz) → C++/NumPy 16-Band Spectrum + Edge Fast-Forest → Gemini 3.8 Live → Pi Speaker (24 kHz)</div>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-ghost btn-sm" id="waveDemoBtn" onclick="toggleWaveDemo()">🌊 Demo Wave Pulse</button>
+            <span class="pill cyan mono" id="dspEnginePill">DSP: Ready</span>
+          </div>
+        </div>
+        <div class="device-canvas-wrap">
+          <canvas id="deviceCanvas"></canvas>
+        </div>
+        <div class="stage-telemetry-row">
+          <div class="stat-mini">
+            <span class="lbl">Active Translation Pair</span>
+            <span class="val emerald" id="kpiPair">Arabic ↔ English</span>
+          </div>
+          <div class="stat-mini">
+            <span class="lbl">Edge Language Detected</span>
+            <span class="val cyan" id="kpiDetected">Standby</span>
+          </div>
+          <div class="stat-mini">
+            <span class="lbl">Edge Inference Latency</span>
+            <span class="val mono" id="kpiEdgeMs">0.069 ms</span>
+          </div>
+          <div class="stat-mini">
+            <span class="lbl">Session Turns Logged</span>
+            <span class="val mono" id="kpiTurns">0</span>
+          </div>
+          <div class="stat-mini">
+            <span class="lbl">Raspberry Pi Audio Route</span>
+            <span class="val" style="font-size:12.5px;" id="kpiAudioRoute">System Default (PipeWire/BT)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Language Selector & Primary Controls -->
+      <div class="card control-card">
+        <div class="lang-grid">
+          <div class="lang-box left" id="boxLeft">
+            <div class="lang-box-head"><span>Channel A • اللغة الأولى</span><span id="dirBadgeLeft" class="mono">RTL</span></div>
+            <button type="button" class="lang-select-btn" onclick="toggleDropdown('left')">
+              <span style="display:flex;align-items:center;gap:9px;">
+                <span id="codeLeft" class="code-pill">AR</span>
+                <span id="nameLeft">Arabic</span>
+                <span id="nativeLeft" class="lang-native">العربية</span>
+              </span>
+              <span>▾</span>
+            </button>
+            <div class="dropdown-menu" id="dropdownLeft">
+              <input type="text" class="dropdown-search" id="searchLeft" placeholder="Search 55+ languages or type custom dialect (e.g. Egyptian Arabic)..." oninput="filterLanguages('left')" onkeydown="handleCustomEnter(event,'left')" />
+              <div class="quick-chips" id="chipsLeft"></div>
+              <div class="dropdown-list" id="listLeft"></div>
+            </div>
+          </div>
+
+          <button type="button" class="swap-btn" title="Swap Languages" onclick="swapLanguages()">⇄</button>
+
+          <div class="lang-box right" id="boxRight">
+            <div class="lang-box-head"><span>Channel B • اللغة الثانية</span><span id="dirBadgeRight" class="mono">LTR</span></div>
+            <button type="button" class="lang-select-btn" onclick="toggleDropdown('right')">
+              <span style="display:flex;align-items:center;gap:9px;">
+                <span id="codeRight" class="code-pill">EN</span>
+                <span id="nameRight">English</span>
+                <span id="nativeRight" class="lang-native">English</span>
+              </span>
+              <span>▾</span>
+            </button>
+            <div class="dropdown-menu" id="dropdownRight">
+              <input type="text" class="dropdown-search" id="searchRight" placeholder="Search 55+ languages or type custom dialect..." oninput="filterLanguages('right')" onkeydown="handleCustomEnter(event,'right')" />
+              <div class="quick-chips" id="chipsRight"></div>
+              <div class="dropdown-list" id="listRight"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="action-group">
+            <button class="btn btn-primary" onclick="sendStart()">▶ Start Live Translation</button>
+            <button class="btn btn-cyan" onclick="sendApplyLanguages()">✓ Apply Languages</button>
+            <button class="btn btn-danger" onclick="sendStop()">■ Stop</button>
+            <select id="voiceSelect" class="select-field" style="width:auto;" onchange="sendApplyLanguages()">
+              <option value="Puck">Voice: Puck</option>
+              <option value="Aoede">Voice: Aoede</option>
+              <option value="Charon">Voice: Charon</option>
+              <option value="Fenrir">Voice: Fenrir</option>
+              <option value="Kore">Voice: Kore</option>
+            </select>
+            <button class="btn btn-ghost" onclick="sendClear()">Clear Screen</button>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-ghost btn-sm" onclick="downloadTxt()">↓ Export .TXT</button>
+            <button class="btn btn-cyan btn-sm" onclick="downloadExcel()">📊 Export .XLSX</button>
+            <button class="btn btn-indigo btn-sm" onclick="sendTelegramExcel()">✈️ Send Excel to Telegram</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Screen Live Transcript -->
+      <div class="split-arena">
+        <div class="channel-panel left">
+          <div class="panel-head">
+            <div style="display:flex;align-items:center;gap:9px;font-weight:800;">
+              <span id="panelCodeLeft" class="code-pill">AR</span>
+              <span id="panelTitleLeft">Arabic</span>
+            </div>
+            <span class="pill emerald">CHANNEL A • LEFT</span>
+          </div>
+          <div class="transcript-stream" id="streamLeft">
+            <div class="empty-ph rtl">الكلام باللغة المختارة هنا هيظهر فوراً مع تصنيف الذكاء الاصطناعي المحلي، والترجمة هتظهر قدامه في القناة التانية.</div>
+          </div>
+        </div>
+
+        <div class="channel-panel right">
+          <div class="panel-head">
+            <div style="display:flex;align-items:center;gap:9px;font-weight:800;">
+              <span id="panelCodeRight" class="code-pill">EN</span>
+              <span id="panelTitleRight">English</span>
+            </div>
+            <span class="pill cyan">CHANNEL B • RIGHT</span>
+          </div>
+          <div class="transcript-stream" id="streamRight">
+            <div class="empty-ph">Speech in Channel B appears here in real time while its spoken &amp; text translation appears on the left.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrated Bottom AI Chatbot (Eco-Classify Style) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🤖 NEXTRONIC AI Translation Chatbot &amp; Conversation Analyst</div>
+            <div class="card-sub">Powered by Gemini (with local Offline Fast-Forest fallback) — Summarize the conversation, extract vocabulary, or translate typed sentences</div>
+          </div>
+          <div class="quick-chips" style="border:none;padding:0;">
+            <button class="chip" onclick="quickChat('لخّص المحادثة اللي حصلت دي بالعربي في نقط واضحة')">📝 لخّص المحادثة</button>
+            <button class="chip" onclick="quickChat('Summarize the translated conversation in English and list key vocabulary')">🇬🇧 Summarize &amp; Vocab</button>
+            <button class="chip" onclick="quickChat('اشرح إزاي موديل الذكاء الاصطناعي المحلي بتاعنا بيفرق بين اللغات والحروف')">🧠 Explain Edge AI</button>
+          </div>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="chat-msg assistant rtl">أهلاً بك في مساعد NEXTRONIC Live Translator الذكي! اقدر ألخصلك المحادثة الحية، أستخرج أهم الكلمات، أو أترجم أي جملة تكتبها هنا فوراً.</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" class="input-field" placeholder="اكتب سؤالك أو اطلب تلخيص المحادثة أو ترجمة جملة... (Enter للإرسال)" onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-primary" onclick="sendChat()">Send ↵</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 02: EDGE AI & ALPHABET LAB ==================== -->
+    <section id="tab-lab" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧪 Interactive Edge Language AI &amp; Primitive Statistical Translation Lab</div>
+            <div class="card-sub">Test our locally trained 60,000-utterance RandomForest / Fast-Forest model (&lt;0.1 ms on Raspberry Pi) + Arabic/English Alphabet Activations + Classical IBM Model-1 Phrase Alignment</div>
+          </div>
+          <div class="quick-chips" style="border:none;padding:0;">
+            <button class="chip" onclick="runLabSample('أهلاً بيكم يا جماعة، عايزين نجرب المترجم الفوري دلوقتي على الراسبيري باي')">🇪🇬 Egyptian</button>
+            <button class="chip" onclick="runLabSample('مرحباً بكم في نظام الترجمة الفورية بالذكاء الاصطناعي في الوقت الحقيقي')">🇸🇦 Arabic MSA</button>
+            <button class="chip" onclick="runLabSample('Good morning, thank you very much for testing our smart live translator project')">🇬🇧 English</button>
+            <button class="chip" onclick="runLabSample('Bonjour, merci beaucoup pour la traduction vocale en temps réel')">🇫🇷 French</button>
+            <button class="chip" onclick="runLabSample('Guten Morgen, dieses System ermöglicht Echtzeit Sprachübersetzung')">🇩🇪 German</button>
+            <button class="chip" onclick="runLabSample('بص الـ live translator شغال على Raspberry Pi بـ high accuracy جداً')">🔀 Mixed AR/EN</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="labInput" class="input-field" style="flex:1;min-width:260px;" value="Good morning, welcome to our Raspberry Pi live translator project" placeholder="Type any Arabic, English, French, German, Spanish, Turkish, or Mixed sentence..." onkeydown="if(event.key==='Enter') runLabPredict()" />
+          <button class="btn btn-primary" onclick="runLabPredict()">⚡ Analyze with Edge AI</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🎯 8-Class Fast-Forest Language Probabilities</div>
+              <div class="card-sub" id="labMetaSub">Enter text and click Analyze to run live Raspberry Pi inference</div>
+            </div>
+            <span class="pill emerald mono" id="labSpeedPill">-- ms</span>
+          </div>
+          <div id="labTopVerdict" style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);font-weight:800;font-size:15px;">
+            Ready for analysis...
+          </div>
+          <div id="labProbBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🔤 Arabic &amp; English Alphabet Letter Activations</div>
+              <div class="card-sub">Shows exact character-frequency signatures extracted from the 38-feature vector</div>
+            </div>
+            <span class="pill cyan mono" id="labScriptPill">AR 0% | LAT 0%</span>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#6ee7b7;">Arabic Core Alphabet Activations</div>
+          <div class="letter-grid" id="labArLetters"></div>
+          <div style="font-size:12px;font-weight:700;color:#67e8f9;margin-top:14px;">English / Latin Core Alphabet Activations</div>
+          <div class="letter-grid" id="labEnLetters"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📜 Primitive Statistical Machine Translation (IBM Model-1 Phrase-Alignment Baseline)</div>
+            <div class="card-sub">Educational demonstration of how early translation models mapped Arabic &amp; English words/phrases via alignment tables — contrasted with modern Gemini 3.8 Live neural speech translation</div>
+          </div>
+          <span class="pill amber mono" id="primCovPill">Coverage: --%</span>
+        </div>
+        <div id="primOutputBox" style="padding:13px 15px;border-radius:12px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.3);font-size:16px;font-weight:700;margin-bottom:12px;">
+          Run an analysis above to inspect word-by-word phrase alignments...
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Source Token / Phrase</th><th>Aligned Target</th><th>Alignment Prob P(t|s)</th><th>N-Gram Span</th></tr></thead>
+            <tbody id="primAlignBody"><tr><td colspan="4" style="color:var(--muted);">No alignments yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 03: AUDIO & HARDWARE LAB ==================== -->
+    <section id="tab-hardware" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎙️ Raspberry Pi Audio Hardware Manager (PipeWire &amp; Bluetooth Safe)</div>
+            <div class="card-sub">By default, the system preserves your Raspberry Pi OS default Microphone &amp; Bluetooth Speaker so audio never disconnects. You can also select specific USB/BT devices and save to .env.</div>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-ghost btn-sm" onclick="sendRefreshDevices()">↻ Rescan Devices</button>
+            <button class="btn btn-cyan btn-sm" onclick="resetAudioDefaults()">🛡️ Reset to Pi System Default (PipeWire/BT)</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#6ee7b7;display:block;margin-bottom:6px;">🎙️ Raspberry Pi Microphone (Input)</label>
+            <select id="micDeviceSelect" class="select-field"><option value="">System Default Microphone (Preserved)</option></select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:#67e8f9;display:block;margin-bottom:6px;">🔊 Raspberry Pi Speaker / Bluetooth (Output)</label>
+            <select id="speakerDeviceSelect" class="select-field"><option value="">System Default Speaker (Preserved)</option></select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="sendApplyAudioDevices()">✓ Save &amp; Apply Audio Devices (.env)</button>
+      </div>
+
+      <div class="grid-4">
+        <div class="card"><div class="card-sub">Active Microphone</div><div id="hwMicInfo" style="font-size:15px;font-weight:800;margin-top:6px;color:#34d399;">System Default</div></div>
+        <div class="card"><div class="card-sub">Active Speaker</div><div id="hwSpkInfo" style="font-size:15px;font-weight:800;margin-top:6px;color:#22d3ee;">System Default</div></div>
+        <div class="card"><div class="card-sub">C++17 Audio DSP</div><div id="hwCppInfo" style="font-size:15px;font-weight:800;margin-top:6px;">Checking...</div></div>
+        <div class="card"><div class="card-sub">Cloudflare / LAN Endpoint</div><div id="hwNetInfo" class="mono" style="font-size:13px;font-weight:700;margin-top:6px;word-break:break-all;">--</div></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 04: AI MODEL REPORTS & MATRICES ==================== -->
+    <section id="tab-reports" class="tab-pane">
+      <div class="grid-4">
+        <div class="card"><div class="card-sub">Multilingual Training Corpus</div><div class="mono" id="repSamples" style="font-size:22px;font-weight:800;color:#34d399;margin-top:4px;">60,000</div><div class="card-sub">8 Languages • 38 Alphabet/N-Gram Features</div></div>
+        <div class="card"><div class="card-sub">8-Class Test Accuracy</div><div class="mono" id="repAcc" style="font-size:22px;font-weight:800;color:#22d3ee;margin-top:4px;">99.05%</div><div class="card-sub" id="repF1">Macro F1: 0.9905 • AUC: 0.9999</div></div>
+        <div class="card"><div class="card-sub">Compiled Fast-Forest Latency</div><div class="mono" id="repLat" style="font-size:22px;font-weight:800;color:#a78bfa;margin-top:4px;">0.0693 ms</div><div class="card-sub" id="repSpeedup">633.8x faster than Scikit-learn</div></div>
+        <div class="card"><div class="card-sub">Arabic vs Latin Routing Gate</div><div class="mono" id="repBin" style="font-size:22px;font-weight:800;color:#fbbf24;margin-top:4px;">100.0%</div><div class="card-sub">Brier Calibration: 0.00001</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 Confusion Matrices &amp; Per-Class Metrics (N = 12,000 Test Utterances)</div>
+            <div class="card-sub">Pre-trained &amp; bundled inside the Raspberry Pi package — re-trainable anytime with one click</div>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-cyan btn-sm" onclick="loadReports()">↻ Reload Reports</button>
+            <button class="btn btn-indigo btn-sm" onclick="triggerRetrain()">⚙️ Re-Train 60k Model on Pi</button>
+          </div>
+        </div>
+        <div id="trainJobLog" style="display:none;background:#050912;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6ee7b7;white-space:pre-wrap;max-height:170px;overflow-y:auto;margin-bottom:14px;"></div>
+        <div class="grid-2">
+          <div style="overflow-x:auto;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#6ee7b7;">8-Class Confusion Matrix</div>
+            <table class="data-table" id="cm8Table"></table>
+          </div>
+          <div style="overflow-x:auto;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#67e8f9;">Classification Report (Precision / Recall / F1)</div>
+            <table class="data-table" id="crTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🖼️ 8 High-DPI Exhibition &amp; Analytics Charts Gallery (Click any chart to zoom)</div>
+            <div class="card-sub">Dataset Distribution, Arabic/English Alphabet Signatures, Confusion Matrices, Convergence, ROC-AUC &amp; Edge Latency</div>
+          </div>
+        </div>
+        <div class="charts-grid" id="chartsGallery"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 05: ARCHIVE, EXCEL, TELEGRAM & CLOUD ==================== -->
+    <section id="tab-archive" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">✈️ Telegram Bot &amp; Cloud Sync Settings</div>
+              <div class="card-sub">Send conversation transcripts &amp; styled 5-sheet Excel reports straight to Telegram, and manage GitHub 24/7 Cloud Sync</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label style="font-size:11.5px;color:var(--text-2);font-weight:700;">Telegram Bot Token (from @BotFather)</label>
+              <input id="setTgToken" type="password" class="input-field" placeholder="Leave blank to keep existing saved token" />
+            </div>
+            <div>
+              <label style="font-size:11.5px;color:var(--text-2);font-weight:700;">Telegram Chat ID (from @userinfobot)</label>
+              <input id="setTgChat" type="text" class="input-field" placeholder="e.g. 123456789" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+              <input id="setTgAutoStop" type="checkbox" /> Auto-send conversation summary to Telegram when clicking STOP
+            </label>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:11.5px;color:var(--text-2);font-weight:700;">GitHub Repo (owner/repo)</label>
+                <input id="setGhRepo" type="text" class="input-field mono" placeholder="mamdouh2000-2000/nextronic-live-translator" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;color:var(--text-2);font-weight:700;">GitHub Token (optional update)</label>
+                <input id="setGhToken" type="password" class="input-field" placeholder="Saved in .env" />
+              </div>
+            </div>
+            <div class="action-group" style="margin-top:6px;">
+              <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+              <button class="btn btn-cyan" onclick="testTelegram()">🔔 Test Telegram</button>
+              <button class="btn btn-indigo" onclick="sendTelegramTranscript()">✈️ Send Transcript</button>
+              <button class="btn btn-indigo" onclick="sendTelegramExcel()">📊 Send Excel (.xlsx)</button>
+              <button class="btn btn-ghost" onclick="pushCloudSnapshot()">☁️ Sync GitHub Snapshot</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🗄️ SQLite WAL Persistent Archive &amp; Export Hub</div>
+              <div class="card-sub">All live conversations, Edge AI tags, chatbot logs, and Telegram dispatches saved locally on Raspberry Pi</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="loadArchive()">↻ Refresh</button>
+          </div>
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div class="stat-mini"><span class="lbl">Archived Turns</span><span class="val emerald mono" id="arcTurns">0</span></div>
+            <div class="stat-mini"><span class="lbl">Chat Messages</span><span class="val cyan mono" id="arcChats">0</span></div>
+            <div class="stat-mini"><span class="lbl">Telegram Sends</span><span class="val mono" id="arcTg">0</span></div>
+          </div>
+          <div class="action-group" style="margin-bottom:12px;">
+            <button class="btn btn-primary btn-sm" onclick="downloadExcel()">📊 Download Full 5-Sheet Excel (.xlsx)</button>
+            <button class="btn btn-ghost btn-sm" onclick="downloadTxt()">📄 Download Transcript (.txt)</button>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#67e8f9;margin-bottom:6px;">Recent Telegram &amp; System Events</div>
+          <div style="max-height:190px;overflow-y:auto;">
+            <table class="data-table"><thead><tr><th>Time</th><th>Type</th><th>Details</th></tr></thead><tbody id="arcEventsBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📚 Archived Translated Conversations (SQLite WAL)</div>
+        </div>
+        <div style="overflow-x:auto;max-height:340px;overflow-y:auto;">
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Pair</th><th>Edge AI Class</th><th>Heard Speech</th><th>Live Translation</th></tr></thead>
+            <tbody id="arcTurnsBody"><tr><td colspan="5" style="color:var(--muted);">No archived turns yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src="" alt="Zoomed Chart" /></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LANGUAGES = [
+      { name: "Arabic", native: "العربية", code: "AR", rtl: true },
+      { name: "Egyptian Arabic", native: "العربية المصرية", code: "AR-EG", rtl: true },
+      { name: "Saudi Arabic", native: "العربية السعودية", code: "AR-SA", rtl: true },
+      { name: "English", native: "English", code: "EN", rtl: false },
+      { name: "German", native: "Deutsch", code: "DE", rtl: false },
+      { name: "French", native: "Français", code: "FR", rtl: false },
+      { name: "Chinese (Mandarin)", native: "中文 (普通话)", code: "ZH", rtl: false },
+      { name: "Spanish", native: "Español", code: "ES", rtl: false },
+      { name: "Italian", native: "Italiano", code: "IT", rtl: false },
+      { name: "Turkish", native: "Türkçe", code: "TR", rtl: false },
+      { name: "Russian", native: "Русский", code: "RU", rtl: false },
+      { name: "Japanese", native: "日本語", code: "JA", rtl: false },
+      { name: "Korean", native: "한국어", code: "KO", rtl: false },
+      { name: "Portuguese", native: "Português", code: "PT", rtl: false },
+      { name: "Hindi", native: "हिन्दी", code: "HI", rtl: false },
+      { name: "Urdu", native: "اردو", code: "UR", rtl: true },
+      { name: "Persian", native: "فارسی", code: "FA", rtl: true },
+      { name: "Hebrew", native: "עברית", code: "HE", rtl: true },
+      { name: "Dutch", native: "Nederlands", code: "NL", rtl: false },
+      { name: "Polish", native: "Polski", code: "PL", rtl: false },
+      { name: "Ukrainian", native: "Українська", code: "UK", rtl: false },
+      { name: "Greek", native: "Ελληνικά", code: "EL", rtl: false },
+      { name: "Swedish", native: "Svenska", code: "SV", rtl: false },
+      { name: "Norwegian", native: "Norsk", code: "NO", rtl: false },
+      { name: "Danish", native: "Dansk", code: "DA", rtl: false },
+      { name: "Finnish", native: "Suomi", code: "FI", rtl: false },
+      { name: "Czech", native: "Čeština", code: "CS", rtl: false },
+      { name: "Romanian", native: "Română", code: "RO", rtl: false },
+      { name: "Hungarian", native: "Magyar", code: "HU", rtl: false },
+      { name: "Bulgarian", native: "Български", code: "BG", rtl: false },
+      { name: "Croatian", native: "Hrvatski", code: "HR", rtl: false },
+      { name: "Serbian", native: "Српски", code: "SR", rtl: false },
+      { name: "Slovak", native: "Slovenčina", code: "SK", rtl: false },
+      { name: "Indonesian", native: "Bahasa Indonesia", code: "ID", rtl: false },
+      { name: "Malay", native: "Bahasa Melayu", code: "MS", rtl: false },
+      { name: "Thai", native: "ไทย", code: "TH", rtl: false },
+      { name: "Vietnamese", native: "Tiếng Việt", code: "VI", rtl: false },
+      { name: "Filipino", native: "Tagalog", code: "TL", rtl: false },
+      { name: "Bengali", native: "বাংলা", code: "BN", rtl: false },
+      { name: "Tamil", native: "தமிழ்", code: "TA", rtl: false },
+      { name: "Telugu", native: "తెలుగు", code: "TE", rtl: false },
+      { name: "Swahili", native: "Kiswahili", code: "SW", rtl: false },
+      { name: "Amharic", native: "አማርኛ", code: "AM", rtl: false },
+      { name: "Afrikaans", native: "Afrikaans", code: "AF", rtl: false },
+      { name: "Catalan", native: "Català", code: "CA", rtl: false },
+      { name: "Icelandic", native: "Íslenska", code: "IS", rtl: false }
+    ];
+    const QUICK_LANGS = ["Arabic", "Egyptian Arabic", "English", "German", "French", "Chinese (Mandarin)", "Spanish", "Turkish"];
+
+    let API_BASE = "";
+    let IS_OFFLINE_SNAPSHOT = false;
+    let ws = null;
+    let langLeft = LANGUAGES[0];
+    let langRight = LANGUAGES[3];
+    const turnsMap = new Map();
+
+    // Live audio animation state
+    let waveState = {
+      mic: 0.0,
+      speaker: false,
+      bands16: new Array(16).fill(0.05),
+      activeSide: "left",
+      running: false,
+      demoMode: false,
+      phase: 0,
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => { t.style.display = "none"; }, 3400);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (name === "reports") loadReports();
+      if (name === "archive") { loadArchive(); loadSettings(); }
+      if (name === "lab") runLabPredict();
+    }
+
+    function findLangObj(name) {
+      const f = LANGUAGES.find(l => l.name.toLowerCase() === String(name).toLowerCase());
+      if (f) return f;
+      const isRtl = /arabic|hebrew|persian|urdu|عرب|فارس|أردو/i.test(name);
+      return { name: String(name), native: "Custom Dialect", code: String(name).trim().slice(0,3).toUpperCase() || "CUS", rtl: isRtl };
+    }
+
+    function updateLanguageUI() {
+      document.getElementById("codeLeft").textContent = langLeft.code;
+      document.getElementById("nameLeft").textContent = langLeft.name;
+      document.getElementById("nativeLeft").textContent = langLeft.native;
+      document.getElementById("dirBadgeLeft").textContent = langLeft.rtl ? "RTL" : "LTR";
+      document.getElementById("panelCodeLeft").textContent = langLeft.code;
+      document.getElementById("panelTitleLeft").textContent = langLeft.name;
+
+      document.getElementById("codeRight").textContent = langRight.code;
+      document.getElementById("nameRight").textContent = langRight.name;
+      document.getElementById("nativeRight").textContent = langRight.native;
+      document.getElementById("dirBadgeRight").textContent = langRight.rtl ? "RTL" : "LTR";
+      document.getElementById("panelCodeRight").textContent = langRight.code;
+      document.getElementById("panelTitleRight").textContent = langRight.name;
+      document.getElementById("kpiPair").textContent = `${langLeft.name} ↔ ${langRight.name}`;
+    }
+
+    function renderQuickChips(side) {
+      const el = document.getElementById(side === "left" ? "chipsLeft" : "chipsRight");
+      el.innerHTML = "";
+      QUICK_LANGS.forEach(n => {
+        const obj = findLangObj(n);
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = obj.name;
+        b.onclick = () => selectLanguage(side, obj);
+        el.appendChild(b);
+      });
+    }
+
+    function renderDropdownList(side, q = "") {
+      const listEl = document.getElementById(side === "left" ? "listLeft" : "listRight");
+      const cur = side === "left" ? langLeft.name : langRight.name;
+      const s = q.trim().toLowerCase();
+      const filtered = LANGUAGES.filter(l => l.name.toLowerCase().includes(s) || l.native.toLowerCase().includes(s) || l.code.toLowerCase().includes(s));
+      listEl.innerHTML = "";
+      filtered.forEach(l => {
+        const d = document.createElement("div");
+        d.className = "dropdown-item" + (l.name === cur ? " active" : "");
+        d.innerHTML = `<span><span class="code-pill" style="margin-right:6px;">${l.code}</span>${escapeHtml(l.name)}</span><span class="lang-native">${escapeHtml(l.native)}</span>`;
+        d.onclick = () => selectLanguage(side, l);
+        listEl.appendChild(d);
+      });
+      if (s && !filtered.some(l => l.name.toLowerCase() === s)) {
+        const c = document.createElement("div");
+        c.className = "dropdown-item";
+        c.innerHTML = `<span><span class="code-pill" style="margin-right:6px;">CUS</span>Use: <strong>${escapeHtml(q.trim())}</strong></span><span>Enter ↵</span>`;
+        c.onclick = () => selectLanguage(side, findLangObj(q.trim()));
+        listEl.appendChild(c);
+      }
+    }
+
+    function toggleDropdown(side) {
+      const t = document.getElementById(side === "left" ? "dropdownLeft" : "dropdownRight");
+      const o = document.getElementById(side === "left" ? "dropdownRight" : "dropdownLeft");
+      o.classList.remove("open"); t.classList.toggle("open");
+      if (t.classList.contains("open")) {
+        renderQuickChips(side);
+        const inp = document.getElementById(side === "left" ? "searchLeft" : "searchRight");
+        inp.value = ""; renderDropdownList(side, ""); setTimeout(() => inp.focus(), 25);
+      }
+    }
+    function filterLanguages(side) { renderDropdownList(side, document.getElementById(side === "left" ? "searchLeft" : "searchRight").value); }
+    function handleCustomEnter(e, side) { if (e.key === "Enter" && e.target.value.trim()) selectLanguage(side, findLangObj(e.target.value.trim())); }
+    function selectLanguage(side, obj) {
+      if (side === "left") langLeft = obj; else langRight = obj;
+      updateLanguageUI();
+      document.getElementById("dropdownLeft").classList.remove("open");
+      document.getElementById("dropdownRight").classList.remove("open");
+    }
+    function swapLanguages() { const t = langLeft; langLeft = langRight; langRight = t; updateLanguageUI(); sendApplyLanguages(); }
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".lang-box")) {
+        document.getElementById("dropdownLeft").classList.remove("open");
+        document.getElementById("dropdownRight").classList.remove("open");
+      }
+    });
+
+    function detectSpokenSide(heard, langA, langB) {
+      const hasAr = /[\u0600-\u06FF]/.test(heard || "");
+      const a = (langA || "").toLowerCase(), b = (langB || "").toLowerCase();
+      if (hasAr) {
+        if (/arabic|urdu|persian/.test(a) && !/arabic|urdu|persian/.test(b)) return "left";
+        if (/arabic|urdu|persian/.test(b) && !/arabic|urdu|persian/.test(a)) return "right";
+      } else if (/arabic/.test(a) && !/arabic/.test(b)) return "right";
+      return "left";
+    }
+
+    function upsertTurnUI(item) {
+      const sL = document.getElementById("streamLeft"), sR = document.getElementById("streamRight");
+      if (turnsMap.size === 0) { sL.innerHTML = ""; sR.innerHTML = ""; }
+      const side = detectSpokenSide(item.heard, item.lang_a || langLeft.name, item.lang_b || langRight.name);
+      waveState.activeSide = side;
+      let pair = turnsMap.get(item.turn_id);
+      if (!pair) {
+        const cL = document.createElement("div"), cR = document.createElement("div");
+        sL.appendChild(cL); sR.appendChild(cR);
+        pair = { cL, cR }; turnsMap.set(item.turn_id, pair);
+      }
+      const dL = langLeft.rtl ? "rtl" : "ltr", dR = langRight.rtl ? "rtl" : "ltr";
+      const aiBadge = item.detected_class ? `<span class="pill emerald" style="padding:1px 7px;font-size:10px;">${escapeHtml(item.detected_class)} ${item.edge_conf ? item.edge_conf + '%' : ''}</span>` : "";
+      if (side === "left") {
+        pair.cL.className = "bubble heard";
+        pair.cL.innerHTML = `<div class="bubble-meta"><span>HEARD • ${escapeHtml(langLeft.name)} #${item.turn_id}</span>${aiBadge}</div><div class="bubble-text ${dL}">${escapeHtml(item.heard || "...")}</div>`;
+        pair.cR.className = "bubble trans-right";
+        pair.cR.innerHTML = `<div class="bubble-meta"><span style="color:#67e8f9;">TRANSLATION • ${escapeHtml(langRight.name)}</span><span>${item.final ? "✓ SAVED" : "LIVE"}</span></div><div class="bubble-text ${dR}">${escapeHtml(item.translation || "...")}</div>`;
+      } else {
+        pair.cR.className = "bubble heard";
+        pair.cR.innerHTML = `<div class="bubble-meta"><span>HEARD • ${escapeHtml(langRight.name)} #${item.turn_id}</span>${aiBadge}</div><div class="bubble-text ${dR}">${escapeHtml(item.heard || "...")}</div>`;
+        pair.cL.className = "bubble trans-left";
+        pair.cL.innerHTML = `<div class="bubble-meta"><span style="color:#6ee7b7;">TRANSLATION • ${escapeHtml(langLeft.name)}</span><span>${item.final ? "✓ SAVED" : "LIVE"}</span></div><div class="bubble-text ${dL}">${escapeHtml(item.translation || "...")}</div>`;
+      }
+      sL.scrollTop = sL.scrollHeight; sR.scrollTop = sR.scrollHeight;
+      document.getElementById("kpiTurns").textContent = String(turnsMap.size);
+      if (item.detected_class) {
+        document.getElementById("kpiDetected").textContent = `${item.detected_class} (${item.edge_conf || 0}%)`;
+        if (item.edge_ms) document.getElementById("kpiEdgeMs").textContent = `${item.edge_ms} ms`;
+      }
+    }
+
+    function applyStateSnapshot(data) {
+      if (!data) return;
+      if (data.language_a) langLeft = findLangObj(data.language_a);
+      if (data.language_b) langRight = findLangObj(data.language_b);
+      if (data.voice) document.getElementById("voiceSelect").value = data.voice;
+      updateLanguageUI();
+
+      waveState.running = Boolean(data.running);
+      if (data.audio_telemetry) {
+        waveState.mic = data.audio_telemetry.mic || 0;
+        waveState.speaker = Boolean(data.audio_telemetry.speaker);
+        if (Array.isArray(data.audio_telemetry.bands16) && data.audio_telemetry.bands16.length === 16) {
+          waveState.bands16 = data.audio_telemetry.bands16;
+        }
+        waveState.activeSide = data.audio_telemetry.active_side || waveState.activeSide;
+        const cpp = Boolean(data.audio_telemetry.cpp_dsp);
+        document.getElementById("dspEnginePill").textContent = cpp ? "DSP: C++17 Accel (.so)" : "DSP: NumPy FFT";
+        document.getElementById("hwCppInfo").textContent = cpp ? "ACTIVE (C++17 libnextronic_dsp.so)" : "NumPy Fallback (Run build_cpp.sh on Pi)";
+      }
+
+      if (data.edge_ai) {
+        document.getElementById("edgeAccBadge").textContent = `Edge AI: ${data.edge_ai.accuracy_pct || 99.05}% (${data.edge_ai.fast_ms || 0.069} ms)`;
+        if (data.edge_ai.fast_ms) document.getElementById("kpiEdgeMs").textContent = `${data.edge_ai.fast_ms} ms`;
+      }
+
+      const defAudio = data.using_system_default_audio !== false;
+      document.getElementById("audioDefaultBadge").textContent = defAudio ? "Pi Default Audio Preserved" : "Custom Audio ID Active";
+      document.getElementById("kpiAudioRoute").textContent = defAudio ? "System Default (PipeWire/BT)" : `${data.mic_name || "USB"} / ${data.speaker_name || "BT"}`;
+      document.getElementById("hwMicInfo").textContent = `${data.mic_name || "Default"} (${data.mic_rate || 48000} Hz)`;
+      document.getElementById("hwSpkInfo").textContent = `${data.speaker_name || "Default"} (${data.speaker_rate || 48000} Hz)`;
+      if (data.cloud) {
+        document.getElementById("hwNetInfo").textContent = data.cloud.tunnel_url || `http://${data.cloud.lan_ip}:${data.cloud.web_port}`;
+      }
+
+      populateAudioDropdowns(data);
+
+      const dot = document.getElementById("statusDot");
+      const st = document.getElementById("statusText");
+      if (data.last_error) {
+        dot.className = "dot error"; st.textContent = data.last_error;
+      } else if (data.gemini_connected) {
+        dot.className = "dot live"; st.textContent = data.status_text || "LIVE Translating";
+      } else {
+        dot.className = IS_OFFLINE_SNAPSHOT ? "dot" : "dot online";
+        st.textContent = data.status_text || "Connected (Standby)";
+      }
+
+      if (Array.isArray(data.history)) {
+        if (data.history.length === 0 && turnsMap.size > 0) {
+          turnsMap.clear();
+          document.getElementById("streamLeft").innerHTML = `<div class="empty-ph">Ready for speech in ${escapeHtml(langLeft.name)}...</div>`;
+          document.getElementById("streamRight").innerHTML = `<div class="empty-ph">Ready for speech in ${escapeHtml(langRight.name)}...</div>`;
+          document.getElementById("kpiTurns").textContent = "0";
+        } else {
+          data.history.forEach(item => upsertTurnUI(item));
+        }
+      }
+    }
+
+    function populateAudioDropdowns(data) {
+      const mSel = document.getElementById("micDeviceSelect");
+      const sSel = document.getElementById("speakerDeviceSelect");
+      if (Array.isArray(data.input_devices) && data.input_devices.length > 0 && document.activeElement !== mSel) {
+        mSel.innerHTML = `<option value="">System Default (${escapeHtml(data.mic_name || "PipeWire/BT")})</option>`;
+        data.input_devices.forEach(d => {
+          const o = document.createElement("option"); o.value = String(d.id);
+          o.textContent = `[${d.id}] ${d.name} (${d.channels}ch • ${d.rate}Hz)`;
+          mSel.appendChild(o);
+        });
+        mSel.value = (data.input_device_id !== null && data.input_device_id !== undefined) ? String(data.input_device_id) : "";
+      }
+      if (Array.isArray(data.output_devices) && data.output_devices.length > 0 && document.activeElement !== sSel) {
+        sSel.innerHTML = `<option value="">System Default (${escapeHtml(data.speaker_name || "PipeWire/BT")})</option>`;
+        data.output_devices.forEach(d => {
+          const o = document.createElement("option"); o.value = String(d.id);
+          o.textContent = `[${d.id}] ${d.name} (${d.channels}ch • ${d.rate}Hz)`;
+          sSel.appendChild(o);
+        });
+        sSel.value = (data.output_device_id !== null && data.output_device_id !== undefined) ? String(data.output_device_id) : "";
+      }
+    }
+
+    // Dual-Transport Command Sender (WebSocket on LAN or HTTPS REST over Cloudflare!)
+    async function sendCommand(payload) {
+      if (IS_OFFLINE_SNAPSHOT) {
+        showToast("Raspberry Pi is offline — viewing saved GitHub snapshot.");
+        return;
+      }
+      if (ws && ws.readyState === WebSocket.OPEN && payload.action !== "train_model" && payload.action !== "push_snapshot") {
+        ws.send(JSON.stringify(payload));
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/command`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (j.state) applyStateSnapshot(j.state);
+        if (j.message) showToast(j.message);
+        if (!j.ok && j.error) showToast("Error: " + j.error);
+      } catch (e) {
+        showToast("Connection error: " + e.message);
+      }
+    }
+
+    function sendStart() { sendCommand({ action: "start", language_a: langLeft.name, language_b: langRight.name, voice: document.getElementById("voiceSelect").value }); }
+    function sendApplyLanguages() { sendCommand({ action: "set_languages", language_a: langLeft.name, language_b: langRight.name, voice: document.getElementById("voiceSelect").value }); showToast(`Applied: ${langLeft.name} ↔ ${langRight.name}`); }
+    function sendStop() { sendCommand({ action: "stop" }); }
+    function sendClear() { turnsMap.clear(); sendCommand({ action: "clear_history" }); }
+    function sendRefreshDevices() { sendCommand({ action: "refresh_devices" }); showToast("Rescanned Pi audio devices"); }
+    function resetAudioDefaults() { sendCommand({ action: "reset_audio_defaults" }); showToast("Reset to Raspberry Pi System Default (PipeWire/BT)"); }
+    function sendApplyAudioDevices() {
+      const mv = document.getElementById("micDeviceSelect").value;
+      const sv = document.getElementById("speakerDeviceSelect").value;
+      sendCommand({ action: "set_audio_devices", input_device: mv === "" ? null : Number(mv), output_device: sv === "" ? null : Number(sv), persist: true });
+      showToast("Saved & applied Raspberry Pi audio devices");
+    }
+    function pushCloudSnapshot() { sendCommand({ action: "push_snapshot" }); }
+
+    // Exports & Telegram
+    function downloadExcel() {
+      if (IS_OFFLINE_SNAPSHOT) { window.open("./reports/Translator_AI_Full_Report.xlsx", "_blank"); return; }
+      window.location.href = `${API_BASE}/api/export/excel`;
+      showToast("Downloading 5-sheet Excel Report...");
+    }
+    function downloadTxt() {
+      if (IS_OFFLINE_SNAPSHOT) { showToast("Connect to Raspberry Pi to export live .txt"); return; }
+      window.location.href = `${API_BASE}/api/export/txt`;
+    }
+    async function testTelegram() {
+      const r = await fetch(`${API_BASE}/api/telegram/test`, { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      const j = await r.json(); showToast((j.ok ? "✅ " : "⚠️ ") + j.message);
+    }
+    async function sendTelegramTranscript() {
+      if (IS_OFFLINE_SNAPSHOT) { showToast("Raspberry Pi must be online to send Telegram alerts."); return; }
+      const r = await fetch(`${API_BASE}/api/telegram/send_transcript`, { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      const j = await r.json(); showToast((j.ok ? "✈️ " : "⚠️ ") + j.message);
+    }
+    async function sendTelegramExcel() {
+      if (IS_OFFLINE_SNAPSHOT) { showToast("Raspberry Pi must be online to send Excel to Telegram."); return; }
+      const r = await fetch(`${API_BASE}/api/telegram/send_excel`, { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      const j = await r.json(); showToast((j.ok ? "📊 " : "⚠️ ") + j.message);
+    }
+
+    // Bottom Chatbot
+    function appendChat(role, text) {
+      const box = document.getElementById("chatBox");
+      const d = document.createElement("div");
+      const isAr = /[\u0600-\u06FF]/.test(text);
+      d.className = `chat-msg ${role} ${isAr ? "rtl" : "ltr"}`;
+      d.textContent = text;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+    function quickChat(msg) { document.getElementById("chatInput").value = msg; sendChat(); }
+    async function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const msg = inp.value.trim(); if (!msg) return;
+      inp.value = ""; appendChat("user", msg);
+      if (IS_OFFLINE_SNAPSHOT) {
+        appendChat("assistant", "الراسبيري باي غير متصل حالياً (وضع عرض GitHub الأوفلاين). شغّل run_pi.sh لتفعيل شات Gemini والترجمة الحية.");
+        return;
+      }
+      try {
+        const r = await fetch(`${API_BASE}/api/chat`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ message: msg }) });
+        const j = await r.json();
+        appendChat("assistant", j.reply || j.error || "No reply.");
+      } catch (e) { appendChat("assistant", "Connection error: " + e.message); }
+    }
+
+    // Edge AI & Alphabet Lab
+    function runLabSample(txt) { document.getElementById("labInput").value = txt; runLabPredict(); }
+    async function runLabPredict() {
+      const txt = document.getElementById("labInput").value.trim(); if (!txt) return;
+      if (IS_OFFLINE_SNAPSHOT) {
+        document.getElementById("labTopVerdict").textContent = "Offline Preview Mode — Connect to Raspberry Pi to run live 0.069 ms Fast-Forest inference.";
+        return;
+      }
+      try {
+        const r = await fetch(`${API_BASE}/api/ml_predict`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ text: txt }) });
+        const j = await r.json();
+        if (!j.ok) return;
+        document.getElementById("labSpeedPill").textContent = `${j.inference_ms} ms • ${j.engine}`;
+        document.getElementById("labMetaSub").textContent = `Predicted Class: ${j.predicted_class} | Confidence: ${j.confidence_pct}%`;
+        document.getElementById("labTopVerdict").textContent = `🎯 ${j.display_ar} — Confidence: ${j.confidence_pct}% (${j.inference_ms} ms)`;
+        document.getElementById("labScriptPill").textContent = `AR ${j.script_profile.arabic_pct}% | LAT ${j.script_profile.latin_pct}% | MIX ${j.script_profile.mixed_score_pct}%`;
+
+        const bars = document.getElementById("labProbBars"); bars.innerHTML = "";
+        Object.entries(j.probabilities).sort((a,b) => b[1] - a[1]).forEach(([cls, pct]) => {
+          bars.innerHTML += `<div class="prob-row"><span class="prob-lbl">${escapeHtml(cls)}</span><div class="prob-track"><div class="prob-fill" style="width:${pct}%"></div></div><span class="prob-val">${pct}%</span></div>`;
+        });
+
+        const arBox = document.getElementById("labArLetters"); arBox.innerHTML = "";
+        Object.entries(j.alphabet_activations.arabic).forEach(([ch, pc]) => {
+          arBox.innerHTML += `<div class="letter-cell"><div class="ch">${escapeHtml(ch)}</div><div class="pc">${pc}%</div></div>`;
+        });
+        const enBox = document.getElementById("labEnLetters"); enBox.innerHTML = "";
+        Object.entries(j.alphabet_activations.latin).forEach(([ch, pc]) => {
+          enBox.innerHTML += `<div class="letter-cell"><div class="ch" style="color:#38bdf8;">${escapeHtml(ch)}</div><div class="pc">${pc}%</div></div>`;
+        });
+
+        const pm = j.primitive_mt || {};
+        document.getElementById("primCovPill").textContent = `${pm.direction || ""} • Coverage: ${pm.coverage_pct || 0}% (${pm.latency_ms || 0} ms)`;
+        document.getElementById("primOutputBox").textContent = pm.output || "--";
+        const tb = document.getElementById("primAlignBody"); tb.innerHTML = "";
+        (pm.alignments || []).forEach(a => {
+          tb.innerHTML += `<tr><td class="mono">${escapeHtml(a.source)}</td><td style="font-weight:700;color:#6ee7b7;">${escapeHtml(a.target)}</td><td class="mono">${(a.prob*100).toFixed(1)}%</td><td class="mono">${a.ngram}-gram</td></tr>`;
+        });
+      } catch (e) { showToast("Lab error: " + e.message); }
+    }
+
+    // Reports & Matrices
+    function renderCsvTable(elId, tbl) {
+      const el = document.getElementById(elId);
+      if (!tbl || !tbl.headers || tbl.headers.length === 0) { el.innerHTML = "<tr><td>No table data</td></tr>"; return; }
+      let h = "<thead><tr>" + tbl.headers.map(x => `<th>${escapeHtml(x)}</th>`).join("") + "</tr></thead><tbody>";
+      tbl.rows.forEach(r => { h += "<tr>" + r.map((v, i) => `<td class="${i>0?'mono':''}">${escapeHtml(v)}</td>`).join("") + "</tr>"; });
+      el.innerHTML = h + "</tbody>";
+    }
+
+    async function loadReports() {
+      try {
+        let data;
+        if (IS_OFFLINE_SNAPSHOT) {
+          const sum = await fetch("./reports/metrics_summary.json").then(r => r.json());
+          const imgs = [
+            "01_dataset_class_distribution.png", "02_alphabet_frequency_ar_en.png",
+            "03_confusion_matrix_8class.png", "04_confusion_matrix_ar_en_binary.png",
+            "05_per_class_precision_recall_f1.png", "06_learning_convergence_curves.png",
+            "07_roc_auc_and_calibration.png", "08_feature_importance_and_latency.png"
+          ].map(n => ({ name: n, title: n.replace(".png","").replace(/_/g," "), url: `./reports/${n}`, download_url: `./reports/${n}` }));
+          data = { summary: sum, images: imgs, cm_8class: null, cr_table: null };
+        } else {
+          data = await fetch(`${API_BASE}/api/reports`).then(r => r.json());
+        }
+        const s = data.summary || {};
+        const mc = s.metrics_multiclass || {};
+        const mb = s.metrics_binary_routing || {};
+        if (s.total_samples) document.getElementById("repSamples").textContent = Number(s.total_samples).toLocaleString();
+        if (mc.accuracy) document.getElementById("repAcc").textContent = (mc.accuracy * 100).toFixed(2) + "%";
+        if (mc.macro_f1) document.getElementById("repF1").textContent = `Macro F1: ${mc.macro_f1} • ROC-AUC: ${mc.macro_roc_auc}`;
+        if (s.fast_inference_ms) document.getElementById("repLat").textContent = `${s.fast_inference_ms} ms`;
+        if (s.speedup_x) document.getElementById("repSpeedup").textContent = `${s.speedup_x}x faster than sklearn (${s.sklearn_inference_ms} ms)`;
+        if (mb.accuracy) document.getElementById("repBin").textContent = (mb.accuracy * 100).toFixed(2) + "%";
+
+        if (data.cm_8class) renderCsvTable("cm8Table", data.cm_8class);
+        if (data.cr_table) renderCsvTable("crTable", data.cr_table);
+
+        const gal = document.getElementById("chartsGallery"); gal.innerHTML = "";
+        (data.images || []).forEach(img => {
+          const src = IS_OFFLINE_SNAPSHOT ? img.url : `${API_BASE}${img.url}`;
+          const dl = IS_OFFLINE_SNAPSHOT ? img.download_url : `${API_BASE}${img.download_url}`;
+          gal.innerHTML += `
+            <div class="chart-card">
+              <img src="${src}" alt="${escapeHtml(img.title)}" onclick="zoomImg('${src}')" />
+              <div class="chart-foot"><span>${escapeHtml(img.title)}</span><a class="btn btn-ghost btn-sm" href="${dl}" download>↓ PNG</a></div>
+            </div>`;
+        });
+      } catch (e) { showToast("Could not load reports: " + e.message); }
+    }
+    function zoomImg(src) { document.getElementById("lightboxImg").src = src; document.getElementById("lightbox").classList.add("open"); }
+
+    async function triggerRetrain() {
+      if (IS_OFFLINE_SNAPSHOT) { showToast("Connect to Raspberry Pi to re-train model."); return; }
+      const logEl = document.getElementById("trainJobLog"); logEl.style.display = "block"; logEl.textContent = "Starting 60,000-sample training...\n";
+      await fetch(`${API_BASE}/api/command`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "train_model" }) });
+      const poll = setInterval(async () => {
+        const d = await fetch(`${API_BASE}/api/reports`).then(r => r.json());
+        if (d.job) {
+          logEl.textContent = d.job.log || ""; logEl.scrollTop = logEl.scrollHeight;
+          if (!d.job.running) { clearInterval(poll); loadReports(); showToast(d.job.ok ? "✅ Model re-trained!" : "⚠️ Training ended with error"); }
+        }
+      }, 1500);
+    }
+
+    // Archive & Settings
+    async function loadArchive() {
+      if (IS_OFFLINE_SNAPSHOT) return;
+      try {
+        const d = await fetch(`${API_BASE}/api/archive`).then(r => r.json());
+        document.getElementById("arcTurns").textContent = d.counts?.turns ?? 0;
+        document.getElementById("arcChats").textContent = d.counts?.chats ?? 0;
+        document.getElementById("arcTg").textContent = d.counts?.telegram ?? 0;
+        const evB = document.getElementById("arcEventsBody"); evB.innerHTML = "";
+        (d.telegram_logs || []).slice(0, 12).forEach(x => {
+          evB.innerHTML += `<tr><td class="mono">${escapeHtml(x.timestamp)}</td><td><span class="pill ${x.ok?'emerald':'rose'}">TG:${escapeHtml(x.action)}</span></td><td>${escapeHtml(x.details)}</td></tr>`;
+        });
+        (d.events || []).slice(0, 15).forEach(x => {
+          evB.innerHTML += `<tr><td class="mono">${escapeHtml(x.timestamp)}</td><td><span class="pill cyan">${escapeHtml(x.event_type)}</span></td><td>${escapeHtml(x.details)}</td></tr>`;
+        });
+        const tB = document.getElementById("arcTurnsBody"); tB.innerHTML = "";
+        (d.turns || []).slice().reverse().forEach(t => {
+          tB.innerHTML += `<tr><td class="mono">${escapeHtml(t.timestamp)}</td><td>${escapeHtml(t.lang_a)} ↔ ${escapeHtml(t.lang_b)}</td><td><span class="pill emerald">${escapeHtml(t.detected_class)} (${t.edge_conf}%)</span></td><td>${escapeHtml(t.heard)}</td><td style="color:#6ee7b7;font-weight:600;">${escapeHtml(t.translation)}</td></tr>`;
+        });
+      } catch (_) {}
+    }
+
+    async function loadSettings() {
+      if (IS_OFFLINE_SNAPSHOT) return;
+      try {
+        const s = await fetch(`${API_BASE}/api/settings`).then(r => r.json());
+        document.getElementById("setTgChat").value = s.telegram_chat_id || "";
+        document.getElementById("setTgAutoStop").checked = Boolean(s.telegram_auto_summary_on_stop);
+        document.getElementById("setGhRepo").value = s.github_repo || "";
+      } catch (_) {}
+    }
+
+    async function saveSettings() {
+      if (IS_OFFLINE_SNAPSHOT) { showToast("Connect to Raspberry Pi to save settings."); return; }
+      const payload = {
+        telegram_token: document.getElementById("setTgToken").value.trim(),
+        telegram_chat_id: document.getElementById("setTgChat").value.trim(),
+        telegram_auto_summary_on_stop: document.getElementById("setTgAutoStop").checked,
+        github_repo: document.getElementById("setGhRepo").value.trim(),
+        github_token: document.getElementById("setGhToken").value.trim(),
+      };
+      const r = await fetch(`${API_BASE}/api/settings`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      const j = await r.json();
+      document.getElementById("setTgToken").value = ""; document.getElementById("setGhToken").value = "";
+      showToast(j.ok ? "✅ " + j.message : "⚠️ Error saving settings");
+    }
+
+    // =========================================================================
+    // 60 FPS Animated Acoustic Neural Translation Device Visualizer (Canvas)
+    // =========================================================================
+    function toggleWaveDemo() {
+      waveState.demoMode = !waveState.demoMode;
+      document.getElementById("waveDemoBtn").textContent = waveState.demoMode ? "⏹ Stop Wave Demo" : "🌊 Demo Wave Pulse";
+    }
+
+    function startDeviceVisualizer() {
+      const canvas = document.getElementById("deviceCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function resize() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(600, Math.floor(r.width * window.devicePixelRatio));
+        canvas.height = Math.max(200, Math.floor(r.height * window.devicePixelRatio));
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function drawRoundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+      }
+
+      function frame() {
+        const W = canvas.width / window.devicePixelRatio;
+        const H = canvas.height / window.devicePixelRatio;
+        const cy = H * 0.50;
+        waveState.phase += 0.048;
+        const t = waveState.phase;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Subtle engineering grid
+        ctx.strokeStyle = "rgba(148,163,184,0.06)";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+        for (let gy = 0; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+        const leftX = W * 0.14, coreX = W * 0.50, rightX = W * 0.86;
+        const demoEnergy = waveState.demoMode ? (0.45 + 0.35 * Math.sin(t * 1.7) * Math.sin(t * 1.7)) : 0;
+        const energy = Math.max(waveState.mic, demoEnergy, waveState.running ? 0.16 : 0.07);
+        const dirL2R = waveState.demoMode ? (Math.sin(t * 0.35) >= 0) : (waveState.activeSide === "left");
+
+        // Acoustic transmission conduit lines
+        const gradPipe = ctx.createLinearGradient(leftX, cy, rightX, cy);
+        gradPipe.addColorStop(0, "rgba(16,185,129,0.55)");
+        gradPipe.addColorStop(0.5, "rgba(99,102,241,0.7)");
+        gradPipe.addColorStop(1, "rgba(6,182,212,0.55)");
+        ctx.strokeStyle = gradPipe;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(leftX + 58, cy); ctx.lineTo(rightX - 58, cy); ctx.stroke();
+
+        // Multi-harmonic animated sound wave across left & right channels
+        for (let layer = 0; layer < 2; layer++) {
+          ctx.beginPath();
+          ctx.strokeStyle = layer === 0 ? "rgba(16,185,129,0.85)" : "rgba(6,182,212,0.65)";
+          ctx.lineWidth = layer === 0 ? 2.4 : 1.5;
+          const xStart = leftX + 66, xEnd = rightX - 66;
+          for (let x = xStart; x <= xEnd; x += 3) {
+            const norm = (x - xStart) / (xEnd - xStart);
+            const env = Math.sin(norm * Math.PI);
+            const freq = layer === 0 ? 18 : 29;
+            const spd = dirL2R ? -t * (layer === 0 ? 3.2 : 4.6) : t * (layer === 0 ? 3.2 : 4.6);
+            const amp = (10 + energy * 42) * env * (layer === 0 ? 1 : 0.6);
+            const y = cy + Math.sin(norm * freq + spd) * amp * Math.cos(norm * 6 - t * 0.9);
+            if (x === xStart) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // Animated luminous speech packets traveling Left -> Core -> Right (or reverse)
+        for (let p = 0; p < 5; p++) {
+          let prog = ((t * 0.24 + p * 0.2) % 1.0);
+          if (!dirL2R) prog = 1.0 - prog;
+          const px = (leftX + 65) + prog * ((rightX - 65) - (leftX + 65));
+          const col = prog < 0.5 ? "#34d399" : "#22d3ee";
+          ctx.beginPath();
+          ctx.arc(px, cy, 4.2 + energy * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.shadowColor = col; ctx.shadowBlur = 12;
+          ctx.fill(); ctx.shadowBlur = 0;
+        }
+
+        // 16-Band Live Spectrum Bars (bottom center under neural core)
+        const barW = 7, gap = 4, totalBW = 16 * (barW + gap);
+        const bx0 = coreX - totalBW / 2;
+        for (let i = 0; i < 16; i++) {
+          let v = waveState.bands16[i] || 0;
+          if (waveState.demoMode) v = Math.max(v, 0.2 + 0.65 * Math.abs(Math.sin(t * 2.4 + i * 0.45)));
+          else if (!waveState.running) v = 0.08 + 0.05 * Math.sin(t * 1.5 + i * 0.5);
+          const bh = Math.max(4, v * 34);
+          ctx.fillStyle = i < 8 ? "rgba(16,185,129,0.78)" : "rgba(6,182,212,0.78)";
+          drawRoundRect(bx0 + i * (barW + gap), H - 14 - bh, barW, bh, 3);
+          ctx.fill();
+        }
+
+        // Left Hardware Module (Channel A)
+        drawRoundRect(leftX - 60, cy - 48, 120, 96, 14);
+        ctx.fillStyle = "rgba(11, 20, 35, 0.96)"; ctx.fill();
+        ctx.strokeStyle = dirL2R ? "#10b981" : "rgba(16,185,129,0.35)"; ctx.lineWidth = dirL2R ? 2.2 : 1.2; ctx.stroke();
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "700 11px JetBrains Mono, monospace"; ctx.textAlign = "center";
+        ctx.fillText("CHANNEL A • IN/OUT", leftX, cy - 26);
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 22px Inter, sans-serif";
+        ctx.fillText(langLeft.code, leftX, cy + 5);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "600 11px Inter, sans-serif";
+        ctx.fillText(langLeft.name.slice(0, 14), leftX, cy + 28);
+
+        // Right Hardware Module (Channel B)
+        drawRoundRect(rightX - 60, cy - 48, 120, 96, 14);
+        ctx.fillStyle = "rgba(11, 20, 35, 0.96)"; ctx.fill();
+        ctx.strokeStyle = !dirL2R ? "#06b6d4" : "rgba(6,182,212,0.35)"; ctx.lineWidth = !dirL2R ? 2.2 : 1.2; ctx.stroke();
+        ctx.fillStyle = "#67e8f9"; ctx.font = "700 11px JetBrains Mono, monospace"; ctx.textAlign = "center";
+        ctx.fillText("CHANNEL B • IN/OUT", rightX, cy - 26);
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 22px Inter, sans-serif";
+        ctx.fillText(langRight.code, rightX, cy + 5);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "600 11px Inter, sans-serif";
+        ctx.fillText(langRight.name.slice(0, 14), rightX, cy + 28);
+
+        // Central NEXTRONIC Neural Core with Rotating Orbital Rings
+        const rOuter = 48 + energy * 7;
+        ctx.save();
+        ctx.translate(coreX, cy - 10);
+        ctx.rotate(t * 0.7);
+        ctx.strokeStyle = "rgba(16,185,129,0.65)"; ctx.lineWidth = 2; ctx.setLineDash([12, 8]);
+        ctx.beginPath(); ctx.arc(0, 0, rOuter, 0, Math.PI * 2); ctx.stroke();
+        ctx.rotate(-t * 1.6);
+        ctx.strokeStyle = "rgba(6,182,212,0.75)"; ctx.lineWidth = 2; ctx.setLineDash([7, 10]);
+        ctx.beginPath(); ctx.arc(0, 0, rOuter - 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        ctx.setLineDash([]);
+
+        ctx.beginPath(); ctx.arc(coreX, cy - 10, 32, 0, Math.PI * 2);
+        const cg = ctx.createRadialGradient(coreX, cy - 10, 4, coreX, cy - 10, 34);
+        cg.addColorStop(0, waveState.speaker ? "#06b6d4" : "#10b981");
+        cg.addColorStop(1, "#0b1526");
+        ctx.fillStyle = cg; ctx.fill();
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.3; ctx.stroke();
+
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 11px JetBrains Mono, monospace"; ctx.textAlign = "center";
+        ctx.fillText("NEXTRONIC", coreX, cy - 12);
+        ctx.fillStyle = "#a7f3d0"; ctx.font = "700 9.5px JetBrains Mono, monospace";
+        ctx.fillText(dirL2R ? "A ──▶ B" : "B ──▶ A", coreX, cy + 2);
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // Auto-Discovery Boot: Local LAN (WS+HTTP) | Cloudflare HTTPS | GitHub Pages 24/7
+    // =========================================================================
+    function startPolling() {
+      setInterval(async () => {
+        if (IS_OFFLINE_SNAPSHOT) return;
+        if (ws && ws.readyState === WebSocket.OPEN) return;
+        try {
+          const r = await fetch(`${API_BASE}/api/state`, { cache: "no-store" });
+          if (r.ok) applyStateSnapshot(await r.json());
+        } catch (_) {}
+      }, 450);
+    }
+
+    function connectWebSocketIfLan(host, wsPort) {
+      if (window.location.protocol === "https:") return; // Cloudflare HTTPS uses REST polling
+      try {
+        ws = new WebSocket(`ws://${host}:${wsPort}`);
+        ws.onmessage = (ev) => {
+          let d; try { d = JSON.parse(ev.data); } catch (_) { return; }
+          if (d.type === "state") applyStateSnapshot(d);
+          else if (d.type === "transcript") upsertTurnUI(d);
+          else if (d.type === "audio_level") {
+            waveState.mic = d.mic || 0;
+            waveState.speaker = Boolean(d.speaker);
+            if (Array.isArray(d.bands16)) waveState.bands16 = d.bands16;
+            if (d.active_side) waveState.activeSide = d.active_side;
+          }
+        };
+        ws.onclose = () => { ws = null; };
+      } catch (_) {}
+    }
+
+    async function boot() {
+      updateLanguageUI();
+      startDeviceVisualizer();
+      const isGhPages = window.location.hostname.endsWith("github.io");
+      const badge = document.getElementById("cloudModeBadge");
+
+      if (isGhPages) {
+        try {
+          const tj = await fetch("./tunnel.json?t=" + Date.now()).then(r => r.json());
+          if (tj && tj.url) {
+            const probe = await fetch(tj.url.replace(/\/$/, "") + "/api/state", { cache: "no-store" });
+            if (probe.ok) {
+              API_BASE = tj.url.replace(/\/$/, "");
+              IS_OFFLINE_SNAPSHOT = false;
+              badge.className = "pill emerald";
+              badge.textContent = "☁️ Raspberry Pi Online (Cloud)";
+              applyStateSnapshot(await probe.json());
+              startPolling();
+              return;
+            }
+          }
+        } catch (_) {}
+        // Offline GitHub Pages fallback
+        IS_OFFLINE_SNAPSHOT = true;
+        badge.className = "pill rose";
+        badge.textContent = "Raspberry Pi Offline — Viewing Saved Cloud Results";
+        try {
+          const snap = await fetch("./snapshot.json?t=" + Date.now()).then(r => r.json());
+          applyStateSnapshot(snap);
+        } catch (_) {}
+        return;
+      }
+
+      // Direct LAN or direct Cloudflare URL
+      API_BASE = "";
+      IS_OFFLINE_SNAPSHOT = false;
+      badge.className = window.location.protocol === "https:" ? "pill emerald" : "pill cyan";
+      badge.textContent = window.location.protocol === "https:" ? "☁️ Cloud Live (HTTPS)" : "⚡ Local LAN Live";
+      try {
+        const st = await fetch("/api/state", { cache: "no-store" }).then(r => r.json());
+        applyStateSnapshot(st);
+        connectWebSocketIfLan(window.location.hostname || "127.0.0.1", st.cloud?.ws_port || 8765);
+      } catch (_) {}
+      startPolling();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

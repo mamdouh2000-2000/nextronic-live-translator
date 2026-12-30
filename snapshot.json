@@ -1,0 +1,79 @@
+{
+  "type": "state",
+  "brand": {
+    "name": "NEXTRONIC LIVE TRANSLATOR",
+    "badge": "NX",
+    "subtitle": "Bidirectional Gemini Live Interpreter • Edge Language AI • Raspberry Pi Hardware"
+  },
+  "running": false,
+  "gemini_connected": false,
+  "language_a": "Arabic",
+  "language_b": "English",
+  "voice": "Puck",
+  "model": "gemini-3.8-live",
+  "api_version": "v1alpha",
+  "status_text": "Standby — Pi Default Audio Preserved • Click Start Translation",
+  "last_error": "sounddevice not installed",
+  "audio_ready": false,
+  "using_system_default_audio": true,
+  "input_device_id": null,
+  "output_device_id": null,
+  "mic_name": "Pi System Default (PipeWire/BT)",
+  "speaker_name": "Pi System Default (PipeWire/BT)",
+  "mic_rate": 48000,
+  "speaker_rate": 48000,
+  "input_devices": [],
+  "output_devices": [],
+  "audio_telemetry": {
+    "mic": 0.0,
+    "zcr": 0.0,
+    "speaker": false,
+    "bands16": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "active_side": "left",
+    "cpp_dsp": false
+  },
+  "edge_ai": {
+    "loaded": true,
+    "fast_forest": true,
+    "accuracy_pct": 99.05,
+    "macro_f1": 0.99052,
+    "fast_ms": 0.0693,
+    "speedup_x": 633.8,
+    "total_samples": 60000,
+    "last_prediction": {}
+  },
+  "cloud": {
+    "lan_ip": "raspberrypi.local",
+    "web_port": 8080,
+    "ws_port": 8765,
+    "tunnel_url": "",
+    "github_repo": "mamdouh2000-2000/nextronic-live-translator",
+    "telegram_configured": false
+  },
+  "job": {
+    "running": false,
+    "name": "",
+    "log": "",
+    "ok": null
+  },
+  "history": [],
+  "timestamp": "2026-12-29 23:50:59",
+  "offline_snapshot": true
+}
