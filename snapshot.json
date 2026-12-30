@@ -12,7 +12,7 @@
   "voice": "Puck",
   "model": "gemini-3.8-live",
   "api_version": "v1alpha",
-  "status_text": "Standby — Pi Default Audio Preserved • Click Start Translation",
+  "status_text": "Gemini Live is okay • Ready (Arabic ↔ English)",
   "last_error": "",
   "audio_ready": true,
   "using_system_default_audio": true,
@@ -101,7 +101,7 @@
     "lan_ip": "10.158.233.91",
     "web_port": 8080,
     "ws_port": 8765,
-    "tunnel_url": "https://wherever-racing-theories-aaron.trycloudflare.com",
+    "tunnel_url": "https://led-transition-fast-since.trycloudflare.com",
     "github_repo": "mamdouh2000-2000/nextronic-live-translator",
     "telegram_configured": false
   },
@@ -112,6 +112,6 @@
     "ok": null
   },
   "history": [],
-  "timestamp": "2026-12-30 03:30:57",
+  "timestamp": "2026-12-30 03:36:37",
   "offline_snapshot": true
 }
