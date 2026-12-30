@@ -13,17 +13,49 @@
   "model": "gemini-3.8-live",
   "api_version": "v1alpha",
   "status_text": "Standby — Pi Default Audio Preserved • Click Start Translation",
-  "last_error": "sounddevice not installed",
-  "audio_ready": false,
+  "last_error": "",
+  "audio_ready": true,
   "using_system_default_audio": true,
   "input_device_id": null,
   "output_device_id": null,
-  "mic_name": "Pi System Default (PipeWire/BT)",
-  "speaker_name": "Pi System Default (PipeWire/BT)",
-  "mic_rate": 48000,
-  "speaker_rate": 48000,
-  "input_devices": [],
-  "output_devices": [],
+  "mic_name": "default",
+  "speaker_name": "default",
+  "mic_rate": 44100,
+  "speaker_rate": 44100,
+  "input_devices": [
+    {
+      "id": 1,
+      "name": "pipewire",
+      "channels": 64,
+      "rate": 44100
+    },
+    {
+      "id": 2,
+      "name": "default",
+      "channels": 64,
+      "rate": 44100
+    }
+  ],
+  "output_devices": [
+    {
+      "id": 0,
+      "name": "bcm2835 Headphones: - (hw:1,0)",
+      "channels": 8,
+      "rate": 44100
+    },
+    {
+      "id": 1,
+      "name": "pipewire",
+      "channels": 64,
+      "rate": 44100
+    },
+    {
+      "id": 2,
+      "name": "default",
+      "channels": 64,
+      "rate": 44100
+    }
+  ],
   "audio_telemetry": {
     "mic": 0.0,
     "zcr": 0.0,
@@ -47,7 +79,7 @@
       0.0
     ],
     "active_side": "left",
-    "cpp_dsp": false
+    "cpp_dsp": true
   },
   "edge_ai": {
     "loaded": true,
@@ -60,10 +92,10 @@
     "last_prediction": {}
   },
   "cloud": {
-    "lan_ip": "raspberrypi.local",
+    "lan_ip": "10.158.233.91",
     "web_port": 8080,
     "ws_port": 8765,
-    "tunnel_url": "",
+    "tunnel_url": "https://pan-labor-james-serve.trycloudflare.com",
     "github_repo": "mamdouh2000-2000/nextronic-live-translator",
     "telegram_configured": false
   },
@@ -74,6 +106,6 @@
     "ok": null
   },
   "history": [],
-  "timestamp": "2026-12-29 23:50:59",
+  "timestamp": "2026-12-30 02:32:08",
   "offline_snapshot": true
 }
