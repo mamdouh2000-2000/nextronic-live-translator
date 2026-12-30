@@ -970,9 +970,9 @@
     function applyStateSnapshot(data) {
       if (!data) return;
       if (data.brand) { if (data.brand.badge) document.getElementById("brandBadge").textContent = data.brand.badge; if (data.brand.name) document.getElementById("brandTitle").textContent = data.brand.name; }
-      if (data.language_a) langLeft = findLangObj(data.language_a);
-      if (data.language_b) langRight = findLangObj(data.language_b);
-      if (data.voice) document.getElementById("voiceSelect").value = data.voice;
+      if (data.language_a && data.language_a !== window._srvLangA) { window._srvLangA = data.language_a; langLeft = findLangObj(data.language_a); }
+      if (data.language_b && data.language_b !== window._srvLangB) { window._srvLangB = data.language_b; langRight = findLangObj(data.language_b); }
+      if (data.voice && data.voice !== window._srvVoice) { window._srvVoice = data.voice; document.getElementById("voiceSelect").value = data.voice; }
       updateLanguageUI();
 
       waveState.running = Boolean(data.running);
@@ -1009,7 +1009,7 @@
       if (data.last_error) {
         dot.className = "dot error"; st.textContent = data.last_error;
       } else if (data.gemini_connected) {
-        dot.className = "dot live"; st.textContent = data.status_text || "LIVE Translating";
+        dot.className = "dot live"; st.textContent = data.status_text || "Gemini Live is okay";
       } else {
         dot.className = IS_OFFLINE_SNAPSHOT ? "dot" : "dot online";
         st.textContent = data.status_text || "Connected (Standby)";
