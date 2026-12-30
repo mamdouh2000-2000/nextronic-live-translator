@@ -1,8 +1,8 @@
 {
   "type": "state",
   "brand": {
-    "name": "NEXTRONIC LIVE TRANSLATOR",
-    "badge": "NX",
+    "name": "Bear Lingua",
+    "badge": "BL",
     "subtitle": "Bidirectional Gemini Live Interpreter • Edge Language AI • Raspberry Pi Hardware"
   },
   "running": false,
