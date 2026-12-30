@@ -101,7 +101,7 @@
     "lan_ip": "10.158.233.91",
     "web_port": 8080,
     "ws_port": 8765,
-    "tunnel_url": "https://hierarchy-clara-trout-excluded.trycloudflare.com",
+    "tunnel_url": "https://ensemble-ballot-recreation-controversy.trycloudflare.com",
     "github_repo": "mamdouh2000-2000/nextronic-live-translator",
     "telegram_configured": false
   },
@@ -112,6 +112,6 @@
     "ok": null
   },
   "history": [],
-  "timestamp": "2026-12-30 08:46:32",
+  "timestamp": "2026-12-30 09:48:57",
   "offline_snapshot": true
 }
