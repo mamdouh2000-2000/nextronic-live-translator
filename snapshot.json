@@ -5,14 +5,14 @@
     "badge": "BL",
     "subtitle": "Bidirectional Gemini Live Interpreter • Edge Language AI • Raspberry Pi Hardware"
   },
-  "running": false,
-  "gemini_connected": false,
+  "running": true,
+  "gemini_connected": true,
   "language_a": "Arabic",
   "language_b": "English",
   "voice": "Puck",
   "model": "gemini-3.8-live",
   "api_version": "v1alpha",
-  "status_text": "Gemini Live is okay • Ready (Arabic ↔ English)",
+  "status_text": "Gemini Live is okay • Arabic ↔ English",
   "last_error": "",
   "audio_ready": true,
   "using_system_default_audio": true,
@@ -63,20 +63,20 @@
     }
   ],
   "audio_telemetry": {
-    "mic": 0.0,
-    "zcr": 0.0,
+    "mic": 0.016,
+    "zcr": 0.031,
     "speaker": false,
     "bands16": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
+      0.002,
+      0.001,
+      0.012,
+      0.003,
+      0.002,
+      0.003,
+      0.003,
+      0.007,
+      0.002,
+      0.001,
       0.0,
       0.0,
       0.0,
@@ -84,7 +84,7 @@
       0.0,
       0.0
     ],
-    "active_side": "left",
+    "active_side": "right",
     "cpp_dsp": true
   },
   "edge_ai": {
@@ -95,13 +95,95 @@
     "fast_ms": 0.0693,
     "speedup_x": 633.8,
     "total_samples": 60000,
-    "last_prediction": {}
+    "last_prediction": {
+      "predicted_class": "English",
+      "display_ar": "الإنجليزية (English)",
+      "confidence_pct": 78.16,
+      "inference_ms": 0.509,
+      "engine": "Compiled Fast-Forest",
+      "probabilities": {
+        "Arabic_MSA": 0.0,
+        "Arabic_Egyptian": 0.0,
+        "English": 78.16,
+        "French": 9.22,
+        "German": 1.3,
+        "Spanish": 7.87,
+        "Turkish": 0.83,
+        "Code_Switched_AR_EN": 2.61
+      },
+      "script_profile": {
+        "arabic_pct": 0.0,
+        "latin_pct": 77.8,
+        "mixed_score_pct": 0.0
+      },
+      "alphabet_activations": {
+        "arabic": {
+          "ا/أ": 0.0,
+          "ل": 0.0,
+          "م": 0.0,
+          "ي": 0.0,
+          "ن": 0.0,
+          "ت": 0.0,
+          "و": 0.0,
+          "ش": 0.0
+        },
+        "latin": {
+          "E": 9.5,
+          "T": 0.0,
+          "A": 4.8,
+          "O": 19.0,
+          "I": 4.8,
+          "N": 9.5,
+          "S": 0.0,
+          "R": 14.3
+        }
+      },
+      "primitive_mt": {
+        "direction": "EN -> AR (Statistical Phrase Table)",
+        "output": "صباح الخير [we] [are] [group] [2304]",
+        "alignments": [
+          {
+            "source": "good morning",
+            "target": "صباح الخير",
+            "prob": 0.98,
+            "ngram": 2
+          },
+          {
+            "source": "we",
+            "target": "[we]",
+            "prob": 0.0,
+            "ngram": 1
+          },
+          {
+            "source": "are",
+            "target": "[are]",
+            "prob": 0.0,
+            "ngram": 1
+          },
+          {
+            "source": "group",
+            "target": "[group]",
+            "prob": 0.0,
+            "ngram": 1
+          },
+          {
+            "source": "2304",
+            "target": "[2304]",
+            "prob": 0.0,
+            "ngram": 1
+          }
+        ],
+        "coverage_pct": 33.3,
+        "latency_ms": 0.272,
+        "note": "Demonstrates classical Statistical Phrase-Based MT (exact token alignment + probability lookup), highlighting why Gemini 3.8 Live neural end-to-end speech models achieve vastly superior fluency."
+      }
+    }
   },
   "cloud": {
     "lan_ip": "10.158.233.91",
     "web_port": 8080,
     "ws_port": 8765,
-    "tunnel_url": "https://camps-bloom-beautiful-abstract.trycloudflare.com",
+    "tunnel_url": "https://defining-recommendation-orchestra-naples.trycloudflare.com",
     "github_repo": "mamdouh2000-2000/nextronic-live-translator",
     "telegram_configured": false
   },
@@ -111,7 +193,22 @@
     "log": "",
     "ok": null
   },
-  "history": [],
-  "timestamp": "2026-12-30 10:09:52",
+  "history": [
+    {
+      "type": "transcript",
+      "timestamp": "2026-12-30 10:29:11",
+      "turn_id": 1,
+      "heard": "Good morning, we are group 2304.",
+      "translation": "صباح الخير، نحن المجموعة ٢٣٠٤.",
+      "lang_a": "Arabic",
+      "lang_b": "English",
+      "detected_class": "English",
+      "edge_conf": 78.16,
+      "edge_ms": 0.509,
+      "direction": "English -> Arabic",
+      "final": true
+    }
+  ],
+  "timestamp": "2026-12-30 10:29:15",
   "offline_snapshot": true
 }
