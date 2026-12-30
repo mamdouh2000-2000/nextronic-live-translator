@@ -1447,19 +1447,82 @@
     // =========================================================================
     // Auto-Discovery Boot: Local LAN (WS+HTTP) | Cloudflare HTTPS | GitHub Pages 24/7
     // =========================================================================
+    async function fetchLatestTunnelUrl() {
+      const ghApi = "https://api.github.com/repos/mamdouh2000-2000/nextronic-live-translator/contents/tunnel.json?t=" + Date.now();
+      try {
+        const r = await fetch(ghApi, { cache: "no-store" });
+        if (r.ok) {
+          const meta = await r.json();
+          if (meta && meta.content) {
+            const decoded = JSON.parse(atob(meta.content.replace(/\s+/g, "")));
+            if (decoded && decoded.url) return decoded.url.replace(/\/$/, "");
+          }
+        }
+      } catch (_) {}
+      try {
+        const r2 = await fetch("./tunnel.json?t=" + Date.now(), { cache: "no-store" });
+        if (r2.ok) {
+          const tj = await r2.json();
+          if (tj && tj.url) return tj.url.replace(/\/$/, "");
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function probeCloudPi(badge) {
+      const tUrl = await fetchLatestTunnelUrl();
+      if (tUrl) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 6500);
+          const probe = await fetch(tUrl + "/api/state", { cache: "no-store", signal: ctrl.signal });
+          clearTimeout(tid);
+          if (probe.ok) {
+            API_BASE = tUrl;
+            IS_OFFLINE_SNAPSHOT = false;
+            badge.className = "pill emerald";
+            badge.textContent = "☁️ Raspberry Pi Online (Cloud)";
+            applyStateSnapshot(await probe.json());
+            return true;
+          }
+        } catch (_) {}
+      }
+      return false;
+    }
+
     function startPolling() {
+      let pollFails = 0;
       setInterval(async () => {
         if (IS_OFFLINE_SNAPSHOT) return;
         if (ws && ws.readyState === WebSocket.OPEN) return;
         try {
           const r = await fetch(`${API_BASE}/api/state`, { cache: "no-store" });
-          if (r.ok) applyStateSnapshot(await r.json());
-        } catch (_) {}
-      }, 450);
+          if (r.ok) {
+            pollFails = 0;
+            applyStateSnapshot(await r.json());
+          } else {
+            pollFails++;
+          }
+        } catch (_) {
+          pollFails++;
+          if (pollFails >= 6 && window.location.hostname.endsWith("github.io")) {
+            pollFails = 0;
+            const badge = document.getElementById("cloudModeBadge");
+            badge.className = "pill amber";
+            badge.textContent = "🔄 Reconnecting to Raspberry Pi...";
+            const ok = await probeCloudPi(badge);
+            if (!ok) {
+              IS_OFFLINE_SNAPSHOT = true;
+              badge.className = "pill rose";
+              badge.textContent = "Raspberry Pi Offline — Auto-Retrying...";
+            }
+          }
+        }
+      }, 650);
     }
 
     function connectWebSocketIfLan(host, wsPort) {
-      if (window.location.protocol === "https:") return; // Cloudflare HTTPS uses REST polling
+      if (window.location.protocol === "https:") return;
       try {
         ws = new WebSocket(`ws://${host}:${wsPort}`);
         ws.onmessage = (ev) => {
@@ -1484,33 +1547,27 @@
       const badge = document.getElementById("cloudModeBadge");
 
       if (isGhPages) {
-        try {
-          const tj = await fetch("./tunnel.json?t=" + Date.now()).then(r => r.json());
-          if (tj && tj.url) {
-            const probe = await fetch(tj.url.replace(/\/$/, "") + "/api/state", { cache: "no-store" });
-            if (probe.ok) {
-              API_BASE = tj.url.replace(/\/$/, "");
-              IS_OFFLINE_SNAPSHOT = false;
-              badge.className = "pill emerald";
-              badge.textContent = "☁️ Raspberry Pi Online (Cloud)";
-              applyStateSnapshot(await probe.json());
-              startPolling();
-              return;
-            }
-          }
-        } catch (_) {}
-        // Offline GitHub Pages fallback
-        IS_OFFLINE_SNAPSHOT = true;
-        badge.className = "pill rose";
-        badge.textContent = "Raspberry Pi Offline — Viewing Saved Cloud Results";
-        try {
-          const snap = await fetch("./snapshot.json?t=" + Date.now()).then(r => r.json());
-          applyStateSnapshot(snap);
-        } catch (_) {}
+        badge.className = "pill amber";
+        badge.textContent = "🔄 Connecting to Raspberry Pi...";
+        const ok = await probeCloudPi(badge);
+        startPolling();
+        if (!ok) {
+          IS_OFFLINE_SNAPSHOT = true;
+          badge.className = "pill rose";
+          badge.textContent = "Raspberry Pi Offline — Auto-Retrying (5s)...";
+          try {
+            const snap = await fetch("./snapshot.json?t=" + Date.now()).then(r => r.json());
+            applyStateSnapshot(snap);
+          } catch (_) {}
+        }
+        setInterval(async () => {
+          if (!IS_OFFLINE_SNAPSHOT) return;
+          const back = await probeCloudPi(badge);
+          if (back) showToast("✅ Connected to Raspberry Pi Live!");
+        }, 5000);
         return;
       }
 
-      // Direct LAN or direct Cloudflare URL
       API_BASE = "";
       IS_OFFLINE_SNAPSHOT = false;
       badge.className = window.location.protocol === "https:" ? "pill emerald" : "pill cyan";
