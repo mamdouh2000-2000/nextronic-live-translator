@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXTRONIC LIVE TRANSLATOR v3 • Edge AI &amp; Raspberry Pi</title>
+  <title>Bear Lingua • Edge AI &amp; Raspberry Pi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -330,9 +330,9 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-logo" id="brandBadge">NX</div>
+      <div class="brand-logo" id="brandBadge">BL</div>
       <div>
-        <div class="brand-title" id="brandTitle">NEXTRONIC LIVE TRANSLATOR v3</div>
+        <div class="brand-title" id="brandTitle">Bear Lingua</div>
         <div class="brand-sub">
           <span>Gemini 3.8 Live Speech Interpreter</span>
           <span class="pill emerald" id="edgeAccBadge">Edge AI: 99.05% (0.07 ms)</span>
@@ -497,7 +497,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">🤖 NEXTRONIC AI Translation Chatbot &amp; Conversation Analyst</div>
+            <div class="card-title">🤖 Bear Lingua AI Translation Chatbot &amp; Conversation Analyst</div>
             <div class="card-sub">Powered by Gemini (with local Offline Fast-Forest fallback) — Summarize the conversation, extract vocabulary, or translate typed sentences</div>
           </div>
           <div class="quick-chips" style="border:none;padding:0;">
@@ -507,7 +507,7 @@
           </div>
         </div>
         <div class="chat-box" id="chatBox">
-          <div class="chat-msg assistant rtl">أهلاً بك في مساعد NEXTRONIC Live Translator الذكي! اقدر ألخصلك المحادثة الحية، أستخرج أهم الكلمات، أو أترجم أي جملة تكتبها هنا فوراً.</div>
+          <div class="chat-msg assistant rtl">أهلاً بك في مساعد Bear Lingua الذكي! اقدر ألخصلك المحادثة الحية، أستخرج أهم الكلمات، أو أترجم أي جملة تكتبها هنا فوراً.</div>
         </div>
         <div class="chat-input-row">
           <input id="chatInput" class="input-field" placeholder="اكتب سؤالك أو اطلب تلخيص المحادثة أو ترجمة جملة... (Enter للإرسال)" onkeydown="if(event.key==='Enter') sendChat()" />
@@ -969,6 +969,7 @@
 
     function applyStateSnapshot(data) {
       if (!data) return;
+      if (data.brand) { if (data.brand.badge) document.getElementById("brandBadge").textContent = data.brand.badge; if (data.brand.name) document.getElementById("brandTitle").textContent = data.brand.name; }
       if (data.language_a) langLeft = findLangObj(data.language_a);
       if (data.language_b) langRight = findLangObj(data.language_b);
       if (data.voice) document.getElementById("voiceSelect").value = data.voice;
@@ -1434,7 +1435,7 @@
         ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.3; ctx.stroke();
 
         ctx.fillStyle = "#ffffff"; ctx.font = "800 11px JetBrains Mono, monospace"; ctx.textAlign = "center";
-        ctx.fillText("NEXTRONIC", coreX, cy - 12);
+        ctx.fillText("BEAR LINGUA", coreX, cy - 12);
         ctx.fillStyle = "#a7f3d0"; ctx.font = "700 9.5px JetBrains Mono, monospace";
         ctx.fillText(dirL2R ? "A ──▶ B" : "B ──▶ A", coreX, cy + 2);
 
