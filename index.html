@@ -1056,10 +1056,7 @@
         showToast("Raspberry Pi is offline — viewing saved GitHub snapshot.");
         return;
       }
-      if (ws && ws.readyState === WebSocket.OPEN && payload.action !== "train_model" && payload.action !== "push_snapshot") {
-        ws.send(JSON.stringify(payload));
-        return;
-      }
+      // Always use HTTP POST /api/command for reliable LAN + Cloudflare control
       try {
         const res = await fetch(`${API_BASE}/api/command`, {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
@@ -1494,7 +1491,6 @@
       let pollFails = 0;
       setInterval(async () => {
         if (IS_OFFLINE_SNAPSHOT) return;
-        if (ws && ws.readyState === WebSocket.OPEN) return;
         try {
           const r = await fetch(`${API_BASE}/api/state`, { cache: "no-store" });
           if (r.ok) {
@@ -1505,11 +1501,11 @@
           }
         } catch (_) {
           pollFails++;
-          if (pollFails >= 6 && window.location.hostname.endsWith("github.io")) {
+          if (pollFails >= 8 && window.location.hostname.endsWith("github.io")) {
             pollFails = 0;
             const badge = document.getElementById("cloudModeBadge");
             badge.className = "pill amber";
-            badge.textContent = "🔄 Reconnecting to Raspberry Pi...";
+            badge.textContent = "🔄 Reconnecting...";
             const ok = await probeCloudPi(badge);
             if (!ok) {
               IS_OFFLINE_SNAPSHOT = true;
@@ -1527,8 +1523,7 @@
         ws = new WebSocket(`ws://${host}:${wsPort}`);
         ws.onmessage = (ev) => {
           let d; try { d = JSON.parse(ev.data); } catch (_) { return; }
-          if (d.type === "state") applyStateSnapshot(d);
-          else if (d.type === "transcript") upsertTurnUI(d);
+          if (d.type === "transcript") upsertTurnUI(d);
           else if (d.type === "audio_level") {
             waveState.mic = d.mic || 0;
             waveState.speaker = Boolean(d.speaker);
